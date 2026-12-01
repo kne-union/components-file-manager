@@ -1,11 +1,12 @@
 {
   "name": "@kne-components/components-file-manager",
-  "version": "0.1.14",
+  "version": "0.1.15",
   "description": "用于管理文件.",
   "scripts": {
     "init": "husky",
     "start": "cross-env PORT=3010 COMPONENTS_NAME=components-file-manager MODULES_DEV_PUBLIC_URL=/ craco start",
-    "build": "cross-env COMPONENTS_NAME=components-file-manager MODULES_DEV_PUBLIC_URL=components-file-manager craco build",
+    "build": "cross-env COMPONENTS_NAME=components-file-manager MODULES_DEV_PUBLIC_URL=components-file-manager REMOTE_ONLY=true craco build",
+    "build:docs": "cross-env COMPONENTS_NAME=components-file-manager MODULES_DEV_PUBLIC_URL=/components-file-manager craco build",
     "create": "modules-dev-create",
     "test": "craco test --coverage",
     "eject": "react-scripts eject",
@@ -64,7 +65,7 @@
   },
   "devDependencies": {
     "@kne/craco": "^7.1.4",
-    "@kne/modules-dev": "^2.4.20",
+    "@kne/modules-dev": "^2.5.0",
     "@kne/react-fetch": "^1.5.7",
     "@kne/remote-loader": "^1.5.0",
     "@testing-library/jest-dom": "^6.4.2",
