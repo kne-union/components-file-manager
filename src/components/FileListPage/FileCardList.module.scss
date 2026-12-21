@@ -1,0 +1,162 @@
+.list {
+  width: 100%;
+  min-width: 0;
+}
+
+.empty {
+  padding: 48px 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  width: 100%;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--border-color-split, #f0f0f0);
+  border-radius: 12px;
+  box-sizing: border-box;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+
+  &:hover {
+    border-color: var(--primary-color-3, rgba(22, 119, 255, 0.35));
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
+  }
+
+  &.selected {
+    border-color: var(--primary-color, #1677ff);
+    box-shadow: 0 0 0 1px var(--primary-color, #1677ff) inset;
+  }
+}
+
+.preview {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.03);
+  border-bottom: 1px solid var(--border-color-split, #f0f0f0);
+  cursor: pointer;
+
+  img {
+    border-radius: 0;
+    transition: transform 0.3s;
+  }
+
+  &:hover img {
+    transform: scale(1.03);
+  }
+}
+
+// 固定 24px 与右上角后缀角标等高；antd wrapper 自带右外边距与 22px 行高，需清掉才能居中
+.checkbox {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 6px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+
+  // antd 的 css-in-js 规则与此同权重且后注入，叠一次类名提高权重
+  :global(.ant-checkbox-wrapper.ant-checkbox-wrapper) {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    margin-inline-end: 0;
+    line-height: 1;
+
+    &::after {
+      display: none;
+    }
+  }
+}
+
+.ext {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  max-width: calc(100% - 64px);
+  overflow: hidden;
+  padding: 0 8px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 24px;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--primary-color, #1677ff);
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 12px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px 10px;
+}
+
+.title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  min-height: 40px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  color: rgba(0, 0, 0, 0.88);
+  word-break: break-all;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--primary-color, #1677ff);
+  }
+}
+
+.meta {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 20px;
+  color: rgba(0, 0, 0, 0.45);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.size {
+  flex: none;
+}
+
+.time {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.actions {
+  min-width: 0;
+  padding: 8px 14px;
+  border-top: 1px solid var(--border-color-split, #f0f0f0);
+}

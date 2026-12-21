@@ -8,6 +8,8 @@ import withLocale from './withLocale';
 import mapTreeToItems from './mapTreeToItems';
 import useFolderPageCache from './useFolderPageCache';
 import { Thumbnail, getThumbnailLoader } from '../../common/thumbnail';
+import replaceFile from '../../common/replaceFile';
+import getZipFilename from '../../common/zipFilename';
 import style from './style.module.scss';
 
 // 与 @kne/react-file FilePreview 默认可预览后缀对齐
@@ -59,6 +61,10 @@ const createDefaultFolderApis = ({ ajax, apis, type }) => ({
     return resData;
   },
   uploadFile: async ({ file, path = '' }) => {
+    // 宿主 preset 的统一上传（直传与否由宿主决定），需透传 path、type 以挂载到当前目录
+    if (typeof apis.file?.upload === 'function') {
+      return apis.file.upload({ file, path, type });
+    }
     return ajax.postForm({
       url: apis.fileManager.folderUpload.url,
       params: { type, path },
@@ -105,6 +111,9 @@ const getTopLevelEntries = entries => {
 };
 
 /** 批量下载：优先用选中文件的 fileId；文件夹选中时仅包含已加载子文件 */
+// 仅选中一个文件（不含文件夹）时直接下载原文件，不打包
+const getSingleSelectedFile = entries => (entries?.length === 1 && entries[0].kind === 'file' && entries[0].fileId ? entries[0] : null);
+
 const collectSelectedFileIds = (entries, loadedEntries = []) => {
   const selectedIds = new Set((entries || []).map(item => item.id));
   const fileIds = [];
@@ -302,7 +311,7 @@ const FileSystemPagedBody = ({
           },
           {
             key: 'download',
-            label: formatMessage({ id: 'BatchDownloadZip' }),
+            label: formatMessage({ id: getSingleSelectedFile(selectedEntries) ? 'DownloadFile' : 'BatchDownloadZip' }),
             onClick: () => handleBatchDownload()
           },
           {
@@ -554,10 +563,24 @@ const FileSystem = createWithRemoteLoader({
           message.warning(formatMessage({ id: 'BatchDownloadEmpty' }));
           return;
         }
+        const singleFile = getSingleSelectedFile(selectedEntries);
+        if (singleFile) {
+          try {
+            await Download.downloadBlobFile(apis.fileManager.getFile.url.replace('{id}', singleFile.fileId), singleFile.name);
+            message.success(formatMessage({ id: 'DownloadFileSuccess' }));
+          } catch (e) {
+            message.error(formatMessage({ id: 'DownloadFileFailed' }));
+          }
+          return;
+        }
+        const filename = getZipFilename({
+          items: selectedEntries.map(item => ({ name: item.name, folder: item.kind === 'folder' })),
+          formatMessage
+        });
         try {
           const response = await ajax(
             Object.assign({}, apis.fileManager.downloadFiles, {
-              data: { ids },
+              data: { ids, filename },
               responseType: 'blob',
               showError: false
             })
@@ -580,12 +603,12 @@ const FileSystem = createWithRemoteLoader({
             }
             return;
           }
-          await Download.downloadBlobFile(blob, 'files.zip');
+          await Download.downloadBlobFile(blob, filename);
           message.success(formatMessage({ id: 'BatchDownloadSuccess' }));
         } catch (e) {
           message.error(formatMessage({ id: 'BatchDownloadFailed' }));
         }
-      }, [Download, ajax, apis.fileManager.downloadFiles, formatMessage, message, selectedEntries, virtualScroll]);
+      }, [Download, ajax, apis.fileManager.downloadFiles, apis.fileManager.getFile, formatMessage, message, selectedEntries, virtualScroll]);
 
       const handleBatchMove = useCallback(
         ({ clearSelection }) => {
@@ -738,11 +761,7 @@ const FileSystem = createWithRemoteLoader({
               return;
             }
             try {
-              const response = await ajax.postForm({
-                url: apis.fileManager.replaceFile.url,
-                params: { id: entry.fileId },
-                data: { file }
-              });
+              const response = await replaceFile({ ajax, apis, file, id: entry.fileId });
               if (response?.data?.code != null && response.data.code !== 0) {
                 return;
               }
@@ -754,7 +773,7 @@ const FileSystem = createWithRemoteLoader({
           };
           input.click();
         },
-        [ajax, apis.fileManager.replaceFile, formatMessage, handleReload, message]
+        [ajax, apis, formatMessage, handleReload, message]
       );
 
       const handlePropertiesAction = useCallback(
@@ -886,7 +905,7 @@ const FileSystem = createWithRemoteLoader({
                     },
                     {
                       key: 'download',
-                      label: formatMessage({ id: 'BatchDownloadZip' }),
+                      label: formatMessage({ id: getSingleSelectedFile(selectedEntries) ? 'DownloadFile' : 'BatchDownloadZip' }),
                       onClick: () => handleBatchDownload()
                     },
                     {

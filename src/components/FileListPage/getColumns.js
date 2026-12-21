@@ -2,6 +2,7 @@ import withLocale from './withLocale';
 import { useIntl } from '@kne/react-intl';
 import FileType from '@kne/react-file-type';
 import { Thumbnail } from '../../common/thumbnail';
+import FileInfoTooltip from './FileInfoTooltip';
 import style from './style.module.scss';
 
 // 类型图标与缩略图使用同一尺寸，缩略图到位时直接替换，不产生布局跳动
@@ -42,32 +43,52 @@ const formatFileSize = size => {
 };
 
 const getColumns = ({ preview, getUrl, formatMessage, thumbnailLoader }) => {
+  const renderFileTooltip = (item, children) => (
+    <FileInfoTooltip
+      item={item}
+      thumbnailLoader={thumbnailLoader}
+      fileType={resolveFileType(item)}
+      sizeText={formatFileSize(item.size)}
+      formatMessage={formatMessage}
+    >
+      {children}
+    </FileInfoTooltip>
+  );
+
   return [
     {
       name: 'id',
       title: formatMessage({ id: 'ID' }),
       renderType: 'id',
-      fixed: 'left'
+      fixed: 'left',
+      // 关闭渲染器自带提示，统一用文件信息卡片，避免出现两层提示
+      ellipsis: { showTitle: false },
+      getValueOf: item => renderFileTooltip(item, <span>{item.id}</span>)
     },
     {
       name: 'filename',
       title: formatMessage({ id: 'Filename' }),
       renderType: 'main',
-      getValueOf: item => (
-        <>
-          <Thumbnail
-            loader={thumbnailLoader}
-            id={item.id}
-            className={style.filenameThumbnail}
-            fallback={
-              <span className={style.filenameTypeIcon}>
-                <FileType type={resolveFileType(item)} size={FILE_ICON_SIZE} />
-              </span>
-            }
-          />
-          {item.filename}
-        </>
-      ),
+      ellipsis: { showTitle: false },
+      getValueOf: item => {
+        const fileType = resolveFileType(item);
+        return renderFileTooltip(
+          item,
+          <span className={style.filenameCell}>
+            <Thumbnail
+              loader={thumbnailLoader}
+              id={item.id}
+              className={style.filenameThumbnail}
+              fallback={
+                <span className={style.filenameTypeIcon}>
+                  <FileType type={fileType} size={FILE_ICON_SIZE} />
+                </span>
+              }
+            />
+            <span className={style.filenameText}>{item.filename}</span>
+          </span>
+        );
+      },
       onClick: ({ colItem }) => {
         preview(colItem);
       }

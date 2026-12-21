@@ -985,6 +985,9 @@ const ajax = async ({ loader, ...props }) => {
   if (props.method === 'POST' && /\/thumbnails$/.test(props.url || '')) {
     return { data: { code: 0, data: await mockThumbnails(props.data?.ids || []) } };
   }
+  if (props.responseType === 'blob' && /\/file-id\//.test(props.url || '')) {
+    return { data: new Blob(['mock file content'], { type: 'text/plain' }) };
+  }
   if (props.responseType === 'blob' && /download-files/.test(props.url || '')) {
     // 最小合法空 zip（EOCD）
     const emptyZip = new Uint8Array([0x50, 0x4b, 0x05, 0x06, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);

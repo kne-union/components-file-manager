@@ -1,6 +1,6 @@
 {
   "name": "@kne-components/components-file-manager",
-  "version": "0.1.16",
+  "version": "0.1.17",
   "description": "用于管理文件.",
   "scripts": {
     "init": "husky",
@@ -86,6 +86,7 @@
     "@kne/app-children-router": "^0.1.9",
     "@kne/axios-fetch": "^1.2.4",
     "@kne/react-file-type": "^1.0.9",
-    "@kne/react-intl": "^0.1.16"
+    "@kne/react-intl": "^0.1.16",
+    "@kne/responsive-utils": "^0.1.16"
   }
 }

@@ -40,6 +40,25 @@
 | folderRename | POST | `{prefix}/folder/rename` |
 | folderAddFiles | POST | `{prefix}/folder/add-files` |
 
+#### 宿主上传方法
+
+上传、替换都只依赖宿主 preset 的统一上传方法 `apis.file.upload`，是否直传对象存储由宿主决定；组件本身不依赖上传 SDK。
+
+| 操作 | 有 `apis.file.upload` 时 | 未提供时回退 |
+| --- | --- | --- |
+| 上传文件 | 调用 `apis.file.upload({ file, path, type })`；`path` 为当前目录路径、`type` 为文件系统业务域，宿主需透传给服务端以挂载到当前目录 | `folderUpload` |
+| 替换 | 先 `apis.file.upload({ file })` 得到新文件 id，再调用 `replaceFileFrom`（body `{ id, sourceId }`）用新文件覆盖原文件，文件 id 不变；服务端随后清理新文件的临时记录与自动挂载节点（`@kne/fastify-file-manager` ≥ 3.3.7） | `replaceFile` |
+
+经 `apis.file.upload` 上传的文件以 linked 节点挂到当前目录（与文件库「加入文件系统」一致），删除该节点不会删除文件库中的文件。
+
+#### 批量下载
+
+| 选中项 | 行为 |
+| --- | --- |
+| 仅一个文件 | 菜单显示「下载」，通过 `getFile`（`file-id/{id}`）直接下载原文件，不打包 |
+| 单个文件夹 | `downloadFiles` 打包，命名为「文件夹名.zip」 |
+| 多项 | `downloadFiles` 打包，命名为「首项名称等 N 项.zip」（文件名去扩展名） |
+
 #### 缩略图
 
 `fileManager.getThumbnails`（POST `{prefix}/thumbnails`，需 `@kne/fastify-file-manager` ≥ 3.2.0）存在时，文件图标替换为服务端缩略图。同一轮渲染内的文件合并成一批（每批最多 10 个，同时最多 2 批在途），一屏只发少量请求。依赖核心 FileSystem 支持 `renderEntryIcon`（`components-core` 未支持时自动忽略）。
