@@ -2,7 +2,7 @@ import { Checkbox, Empty, Flex } from 'antd';
 import classnames from 'classnames';
 import get from 'lodash/get';
 import { createWithRemoteLoader } from '@kne/remote-loader';
-import FileType from '@kne/react-file-type';
+import FileType from '../../common/FileType';
 import { formatFileSize, resolveFileType } from './getColumns';
 import { Thumbnail } from '../../common/thumbnail';
 import style from './FileMobileList.module.scss';

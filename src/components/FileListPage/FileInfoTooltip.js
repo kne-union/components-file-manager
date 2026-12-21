@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Tooltip } from 'antd';
 import { CheckOutlined, CopyOutlined } from '@ant-design/icons';
-import FileType from '@kne/react-file-type';
+import FileType from '../../common/FileType';
 import { Thumbnail } from '../../common/thumbnail';
 import style from './style.module.scss';
 
