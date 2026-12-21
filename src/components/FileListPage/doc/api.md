@@ -7,6 +7,7 @@
 | baseUrl   | 路由基础路径，传给 AppChildrenRouter                                 | string    | -                     |
 | type      | 文件系统业务域，传给 FileSystem；批量「加入文件系统」不传 type，走后端 defaultFolderType | string    | `'admin-file-system'` |
 | pageProps | 透传给 List / FileSystemPage 的 page 配置（如 title、menu、menuFixed） | object    | `{}`                  |
+| renderCard | 透传给 List，见下方 List 说明                                       | boolean \| function \| string \| null | 内置文件卡片 |
 | children  | 路由未匹配时的兜底内容                                               | ReactNode | -                     |
 
 路由：
@@ -24,6 +25,7 @@
 | --------- | ------------------------------------------ | ------ | ------ |
 | baseUrl   | 路由基础路径（用于菜单跳转）               | string | -      |
 | pageProps | 透传给 TablePage 的 page 配置              | object | `{}`   |
+| renderCard | PC 卡片视图，透传 TablePage `renderCard`；默认内置文件网格卡片（预览图、文件名、后缀/大小/时间、勾选与操作），可传 `true` 用 TablePage 默认卡片、function 自定义、`false` / `null` 关闭 | boolean \| function \| string \| null | 内置文件卡片 |
 
 ### 核心能力
 
@@ -31,11 +33,13 @@
 - 关键词搜索（文件名）
 - 筛选：ID、来源、大小区间、创建/更新时间
 - 行选择与批量删除
-- 批量下载压缩包
+- 批量下载压缩包：单个文件命名为「文件名（去扩展名）.zip」，多个为「首个文件名等 N 项.zip」
 - 批量加入文件系统（选目标文件夹，挂载为 linked 节点；不传 type，走后端 defaultFolderType）
 - 添加文件（上传弹窗）
 - 行操作：更新（替换上传）、重命名、删除
 - 文件预览与下载
+- PC 表格 / 卡片视图切换（`renderCard`，切换状态按 `file-manager-list` 存 localStorage）；PC 端表格与卡片均使用分页（`forcePagination`），移动端保持触底下拉加载
+- 悬停 ID、文件名展示文件信息卡片：缩略图/类型图标、文件名、后缀、大小、ID（可复制）、文件类型、来源、创建/更新时间
 
 ### 依赖的 preset.apis.fileManager
 
@@ -43,9 +47,10 @@
 | -------------- | ------------------------------------------------------------ |
 | getFileList    | 文件分页列表（POST，body 含 filter / currentPage / perPage） |
 | deleteFiles    | 删除文件（body.ids）                                         |
-| downloadFiles  | 批量下载压缩包（body.ids，返回 zip 流）                      |
+| downloadFiles  | 批量下载压缩包（body.ids、filename，返回 zip 流）            |
 | renameFile     | 重命名（body.id / filename）                                 |
-| replaceFile    | 替换文件（query.id + form 文件）                             |
+| replaceFile    | 替换文件（query.id + form 文件）；宿主未提供 `preset.apis.file.upload` 时行操作「更新」走本接口 |
+| replaceFileFrom | 用已上传文件替换（body `{ id, sourceId }`，id 不变）；行操作「更新」先 `apis.file.upload({ file })` 再调用本接口（`@kne/fastify-file-manager` ≥ 3.3.7） |
 | getFileUrl     | 访问地址模板（`/file-url/{id}`）                             |
 | getThumbnails  | 缩略图（POST `/thumbnails`，body.ids 最多 10 个，可选）；文件名前与移动端卡片默认显示文件类型图标，取到缩略图后替换，无缩略图时保持图标 |
 | upload         | 上传接口（添加文件）                                         |

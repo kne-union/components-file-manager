@@ -7,9 +7,9 @@ import { formatFileSize, resolveFileType } from './getColumns';
 import { Thumbnail } from '../../common/thumbnail';
 import style from './FileMobileList.module.scss';
 
-const resolveRowId = (item, rowKey = 'id') => get(item, typeof rowKey === 'function' ? rowKey(item) : rowKey);
+export const resolveRowId = (item, rowKey = 'id') => get(item, typeof rowKey === 'function' ? rowKey(item) : rowKey);
 
-const resolveOptionsColumn = columns => {
+export const resolveOptionsColumn = columns => {
   if (!Array.isArray(columns)) {
     return null;
   }
@@ -28,7 +28,7 @@ const formatDateTime = value => {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 };
 
-const resolveActions = (optionsColumn, item, context) => {
+export const resolveActions = (optionsColumn, item, context) => {
   if (!optionsColumn?.getValueOf) {
     return null;
   }
@@ -113,7 +113,6 @@ const FileMobileList = createWithRemoteLoader({
                 <div className={style.body}>
                   <div
                     className={style.title}
-                    title={item?.filename}
                     onClick={() => {
                       preview?.(item);
                     }}

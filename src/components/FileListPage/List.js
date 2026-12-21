@@ -2,11 +2,15 @@ import { createWithRemoteLoader } from '@kne/remote-loader';
 import { useMemo, useRef, useState, useCallback } from 'react';
 import { App } from 'antd';
 import { useIntl } from '@kne/react-intl';
+import { useIsMobile } from '@kne/responsive-utils';
 import withLocale from './withLocale';
 import getColumns from './getColumns';
 import FileMobileList from './FileMobileList';
+import FileCardList from './FileCardList';
 import { buildFileListPageMenuItems, buildFolderSelectTree } from './menu';
 import { getThumbnailLoader } from '../../common/thumbnail';
+import replaceFile from '../../common/replaceFile';
+import getZipFilename from '../../common/zipFilename';
 
 const List = createWithRemoteLoader({
   modules: [
@@ -23,10 +27,11 @@ const List = createWithRemoteLoader({
     'components-core:Layout@Menu'
   ]
 })(
-  withLocale(({ remoteModules, baseUrl, pageProps = {} }) => {
+  withLocale(({ remoteModules, baseUrl, pageProps = {}, renderCard: renderCardProp }) => {
     const [TablePage, Table, Filter, usePreset, FormInfo, useFormModal, FileUpload, useFileModal, useModal, Download, Menu] =
       remoteModules;
     const { formatMessage } = useIntl();
+    const isMobile = useIsMobile();
     const { apis, ajax, staticUrl } = usePreset();
     const fileModal = useFileModal();
     const modal = useModal();
@@ -50,7 +55,7 @@ const List = createWithRemoteLoader({
         columnWidth: 56,
         fixed: true,
         selectedRowKeys,
-        allowSelectedAll: false,
+        allowSelectedAll: true,
         onChange: keys => {
           setSelectedRowKeys(keys, dataRef.current || []);
         }
@@ -88,6 +93,7 @@ const List = createWithRemoteLoader({
         }
         confirmModal.confirm({
           title: formatMessage({ id: 'BatchDelete' }),
+          content: formatMessage({ id: 'FileListBatchDeleteConfirm' }, { count: ids.length }),
           onOk: async () => {
             const { data: resData } = await ajax(
               Object.assign({}, apis.fileManager.deleteFiles, {
@@ -107,14 +113,16 @@ const List = createWithRemoteLoader({
     );
 
     const handleBatchDownload = useCallback(
-      async ({ selectedRowKeys: ids }) => {
+      async ({ selectedRowKeys: ids, selectedRows: rows }) => {
         if (!ids?.length) {
           return;
         }
+        const rowMap = new Map((rows || []).map(row => [row.id, row]));
+        const filename = getZipFilename({ items: ids.map(id => ({ name: rowMap.get(id)?.filename })), formatMessage });
         try {
           const response = await ajax(
             Object.assign({}, apis.fileManager.downloadFiles, {
-              data: { ids },
+              data: { ids, filename },
               responseType: 'blob',
               showError: false
             })
@@ -137,7 +145,7 @@ const List = createWithRemoteLoader({
             }
             return;
           }
-          await Download.downloadBlobFile(blob, 'files.zip');
+          await Download.downloadBlobFile(blob, filename);
           message.success(formatMessage({ id: 'BatchDownloadSuccess' }));
         } catch (e) {
           message.error(formatMessage({ id: 'BatchDownloadFailed' }));
@@ -226,13 +234,7 @@ const List = createWithRemoteLoader({
             accept: ['*'],
             showUploadList: false,
             maxLength: 1,
-            ossUpload: ({ file }) => {
-              return ajax.postForm({
-                url: apis.fileManager.replaceFile.url,
-                params: { id: item.id },
-                data: { file }
-              });
-            },
+            ossUpload: ({ file }) => replaceFile({ ajax, apis, file, id: item.id }),
             onChange: () => {
               message.success(formatMessage({ id: 'FileUpdateSuccess' }));
               ref.current.reload();
@@ -283,12 +285,31 @@ const List = createWithRemoteLoader({
           }
         ];
       },
-      [FormInfo, Input, Upload, ajax, apis.fileManager.deleteFiles, apis.fileManager.renameFile, apis.fileManager.replaceFile.url, formModal, formatMessage, message]
+      [FormInfo, Input, Upload, ajax, apis, formModal, formatMessage, message]
     );
 
     const renderMobile = useCallback(
       ({ displayDataSource, dataSource, columns, rowKey, context, empty, renderToolbar, getSelectionProps, getRowKey }) => (
         <FileMobileList
+          dataSource={displayDataSource || dataSource || []}
+          columns={columns}
+          rowKey={rowKey}
+          context={context}
+          empty={empty}
+          renderToolbar={renderToolbar}
+          getSelectionProps={getSelectionProps}
+          getRowKey={getRowKey}
+          formatMessage={formatMessage}
+          preview={preview}
+          thumbnailLoader={thumbnailLoader}
+        />
+      ),
+      [formatMessage, preview, thumbnailLoader]
+    );
+
+    const renderCard = useCallback(
+      ({ displayDataSource, dataSource, columns, rowKey, context, empty, renderToolbar, getSelectionProps, getRowKey }) => (
+        <FileCardList
           dataSource={displayDataSource || dataSource || []}
           columns={columns}
           rowKey={rowKey}
@@ -368,9 +389,11 @@ const List = createWithRemoteLoader({
           }
         })}
         ref={ref}
-        pagination={{ paramsType: 'data' }}
+        // PC 卡片视图与表格一样用分页；移动端保持触底下拉加载
+        pagination={{ paramsType: 'data', forcePagination: !isMobile }}
         name="file-manager-list"
         renderMobile={renderMobile}
+        renderCard={renderCardProp === undefined ? renderCard : renderCardProp}
         columns={[
           ...getColumns({ preview, getUrl, formatMessage, thumbnailLoader }),
           {

@@ -26,6 +26,10 @@ const getApis = options => {
       url: `${prefix}/replace-file`,
       method: 'POST'
     },
+    replaceFileFrom: {
+      url: `${prefix}/replace-file-from`,
+      method: 'POST'
+    },
     renameFile: {
       url: `${prefix}/rename-file`,
       method: 'POST'

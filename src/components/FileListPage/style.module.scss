@@ -29,6 +29,166 @@ span.filenameTypeIcon {
   overflow: hidden;
 }
 
+// 图标固定、文件名占剩余宽度单行省略
+.filenameCell {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  vertical-align: middle;
+
+  img.filenameThumbnail,
+  span.filenameTypeIcon {
+    flex: none;
+  }
+
+  .filenameText {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+// 悬浮文件信息卡片
+.fileCardTooltip {
+  max-width: min(360px, calc(100vw - 32px));
+
+  :global(.ant-tooltip-inner) {
+    padding: 0;
+    border-radius: 10px;
+    box-shadow:
+      0 6px 16px 0 rgba(0, 0, 0, 0.08),
+      0 3px 6px -4px rgba(0, 0, 0, 0.12),
+      0 9px 28px 8px rgba(0, 0, 0, 0.05);
+  }
+}
+
+.fileCard {
+  width: 320px;
+  max-width: 100%;
+  color: rgba(0, 0, 0, 0.88);
+  text-align: left;
+}
+
+.fileCardHeader {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 14px 16px 12px;
+}
+
+.fileCardPreview {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.03);
+  border: 1px solid rgba(5, 5, 5, 0.06);
+
+  img {
+    border-radius: 0;
+  }
+}
+
+.fileCardSummary {
+  flex: 1;
+  min-width: 0;
+}
+
+.fileCardName {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+  word-break: break-all;
+  overflow-wrap: anywhere;
+}
+
+.fileCardMeta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 18px;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.fileCardExt {
+  padding: 0 6px;
+  border-radius: 4px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--primary-color, #1677ff);
+  background: var(--primary-color-1, rgba(22, 119, 255, 0.08));
+}
+
+.fileCardRows {
+  margin: 0;
+  padding: 10px 16px 12px;
+  border-top: 1px solid rgba(5, 5, 5, 0.06);
+}
+
+.fileCardRow {
+  display: flex;
+  gap: 12px;
+  font-size: 12px;
+  line-height: 22px;
+
+  dt {
+    flex: none;
+    width: 64px;
+    color: rgba(0, 0, 0, 0.45);
+  }
+
+  dd {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    word-break: break-all;
+    overflow-wrap: anywhere;
+  }
+}
+
+.fileCardId {
+  display: inline-flex;
+  gap: 4px;
+  align-items: flex-start;
+  max-width: 100%;
+}
+
+.fileCardMono {
+  min-width: 0;
+  font-family: SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+}
+
+.fileCardCopy {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--primary-color, #1677ff);
+    background: rgba(0, 0, 0, 0.04);
+  }
+}
+
 .fileSystemFill {
   flex: 1;
   width: 100%;

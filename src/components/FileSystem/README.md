@@ -1,6 +1,4 @@
-
 # FileSystem
-
 
 ### 概述
 
@@ -169,7 +167,7 @@ const formatTime = ts => {
     .concat(String(d.getMilliseconds()).padStart(3, '0'));
 };
 
-const formatRange = range => (Array.isArray(range) && range.length === 2 ? `${range[0]}–${range[1]}` : '-');
+const formatRange = range => (Array.isArray(range) && range.length === 2 ? &#96;${range[0]}–${range[1]}&#96; : '-');
 
 const RequestLogPanel = () => {
   const [logs, setLogs] = useState([]);
@@ -220,7 +218,7 @@ const RequestLogPanel = () => {
         <code> start → done </code>。
       </div>
       <div style={{ marginBottom: 12, color: pendingCount ? '#d46b08' : '#52c41a' }}>
-        {pendingCount > 0 ? `进行中 ${pendingCount} 个请求…` : '空闲'}
+        {pendingCount > 0 ? &#96;进行中 ${pendingCount} 个请求…&#96; : '空闲'}
       </div>
       {logs.length === 0 ? <div style={{ color: '#999' }}>暂无请求：双击进入「大目录-虚拟滚动」，再慢慢向下滚</div> : null}
       {logs.map(item => {
@@ -229,13 +227,13 @@ const RequestLogPanel = () => {
         const loading = item.phase === 'start';
         return (
           <div
-            key={item.requestId || `${item.at}`}
+            key={item.requestId || &#96;${item.at}&#96;}
             style={{
               marginBottom: 10,
               padding: 8,
               borderRadius: 6,
               background: loading ? '#e6f4ff' : item.isBulk ? '#fff7e6' : '#fff',
-              border: `1px solid ${loading ? '#91caff' : item.isBulk ? '#ffd591' : '#eee'}`
+              border: &#96;1px solid ${loading ? '#91caff' : item.isBulk ? '#ffd591' : '#eee'}&#96;
             }}
           >
             <div style={{ marginBottom: 6, fontWeight: 600 }}>
@@ -259,7 +257,7 @@ const RequestLogPanel = () => {
                   {res.hasMore ? '，还有更多' : '，本目录已到末页'}
                   <br />
                   耗时 {item.durationMs}ms
-                  {res.pageNames?.length ? ` · 例: ${res.pageNames.join(', ')}` : ''}
+                  {res.pageNames?.length ? &#96; · 例: ${res.pageNames.join(', ')}&#96; : ''}
                 </div>
               )}
             </div>
@@ -337,7 +335,7 @@ const BaseExample = createWithRemoteLoader({
                   icon={<DeleteOutlined />}
                   disabled={!selectedEntries?.length}
                   onClick={() => {
-                    message.info(`已选择 ${selectedEntries.length} 项（示例仅演示工具栏扩展）`);
+                    message.info(&#96;已选择 ${selectedEntries.length} 项（示例仅演示工具栏扩展）&#96;);
                   }}
                 >
                   删除选中
@@ -355,10 +353,9 @@ render(<BaseExample />);
 
 ```
 
-
 ### API
 
-### FileSystem
+#### FileSystem
 
 | 属性名 | 说明 | 类型 | 默认值 |
 | --- | --- | --- | --- |
@@ -375,7 +372,7 @@ render(<BaseExample />);
 
 可用 `components-core:File@FileSystem` 的 `FileSystem.PropertiesPanel.Default / InfoRow / Section / Actions` 扩展属性显示（`extraInfo` / `extraSections`）。
 
-#### propertiesActions
+##### propertiesActions
 
 | 取值 | 行为 |
 | --- | --- |
@@ -386,7 +383,7 @@ render(<BaseExample />);
 
 默认操作 key：`view` / `replace` / `rename` / `download` / `move` / `copy` / `delete`（按选中项种类过滤）。外露 `showLength=2`，其余进「更多」。
 
-#### folder API（fileManager）
+##### folder API（fileManager）
 
 | 接口 | 方法 | 路径 |
 | --- | --- | --- |
@@ -400,7 +397,31 @@ render(<BaseExample />);
 | folderRename | POST | `{prefix}/folder/rename` |
 | folderAddFiles | POST | `{prefix}/folder/add-files` |
 
+##### 宿主上传方法
+
+上传、替换都只依赖宿主 preset 的统一上传方法 `apis.file.upload`，是否直传对象存储由宿主决定；组件本身不依赖上传 SDK。
+
+| 操作 | 有 `apis.file.upload` 时 | 未提供时回退 |
+| --- | --- | --- |
+| 上传文件 | 调用 `apis.file.upload({ file, path, type })`；`path` 为当前目录路径、`type` 为文件系统业务域，宿主需透传给服务端以挂载到当前目录 | `folderUpload` |
+| 替换 | 先 `apis.file.upload({ file })` 得到新文件 id，再调用 `replaceFileFrom`（body `{ id, sourceId }`）用新文件覆盖原文件，文件 id 不变；服务端随后清理新文件的临时记录与自动挂载节点（`@kne/fastify-file-manager` ≥ 3.3.7） | `replaceFile` |
+
+经 `apis.file.upload` 上传的文件以 linked 节点挂到当前目录（与文件库「加入文件系统」一致），删除该节点不会删除文件库中的文件。
+
+##### 批量下载
+
+| 选中项 | 行为 |
+| --- | --- |
+| 仅一个文件 | 菜单显示「下载」，通过 `getFile`（`file-id/{id}`）直接下载原文件，不打包 |
+| 单个文件夹 | `downloadFiles` 打包，命名为「文件夹名.zip」 |
+| 多项 | `downloadFiles` 打包，命名为「首项名称等 N 项.zip」（文件名去扩展名） |
+
+##### 缩略图
+
+`fileManager.getThumbnails`（POST `{prefix}/thumbnails`，需 `@kne/fastify-file-manager` ≥ 3.2.0）存在时，文件图标替换为服务端缩略图。同一轮渲染内的文件合并成一批（每批最多 10 个，同时最多 2 批在途），一屏只发少量请求。依赖核心 FileSystem 支持 `renderEntryIcon`（`components-core` 未支持时自动忽略）。
+
+静默回退：加载中、结果为 `none`（类型不支持 / 生成失败 / 文件不存在）时显示原类型图标且不再请求；`pending` 每秒重试，最多 5 次后按无缩略图处理；接口路由不存在（旧版 3.1.x 服务端返回 404）、响应非 JSON 或 `code` 不为 0 时本页面内停止请求；均不弹错误提示。
+
 节点：`options.kind` 为 `file` \| `folder`；文件节点含 `options.fileId`。`options.linked: true` 表示挂载自文件库（删除树节点不删文件实体）。
 
 后端文件夹鉴权使用 `getAuthenticate(action)`，在 hook 内读取 `request` 的 `type`。
-
