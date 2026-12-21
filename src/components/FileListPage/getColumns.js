@@ -1,6 +1,6 @@
 import withLocale from './withLocale';
 import { useIntl } from '@kne/react-intl';
-import FileType from '@kne/react-file-type';
+import FileType from '../../common/FileType';
 import { Thumbnail } from '../../common/thumbnail';
 import FileInfoTooltip from './FileInfoTooltip';
 import style from './style.module.scss';

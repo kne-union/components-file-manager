@@ -1,7 +1,7 @@
 import { Checkbox, Empty } from 'antd';
 import classnames from 'classnames';
 import { createWithRemoteLoader } from '@kne/remote-loader';
-import FileType from '@kne/react-file-type';
+import FileType from '../../common/FileType';
 import { formatFileSize, resolveFileType } from './getColumns';
 import { resolveActions, resolveOptionsColumn, resolveRowId } from './FileMobileList';
 import FileInfoTooltip, { formatDateTime } from './FileInfoTooltip';

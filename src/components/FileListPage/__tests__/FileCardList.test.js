@@ -16,7 +16,7 @@ jest.mock('@ant-design/icons', () => ({
   CopyOutlined: () => null,
   CheckOutlined: () => null
 }));
-jest.mock('@kne/react-file-type', () => ({
+jest.mock('../../../common/FileType', () => ({
   __esModule: true,
   default: ({ type, size }) => <svg data-type={type} width={size} height={size} />
 }));

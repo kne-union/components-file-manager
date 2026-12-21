@@ -13,7 +13,7 @@ jest.mock('@ant-design/icons', () => ({
   CopyOutlined: () => <i data-icon="copy" />,
   CheckOutlined: () => <i data-icon="check" />
 }));
-jest.mock('@kne/react-file-type', () => ({
+jest.mock('../../../common/FileType', () => ({
   __esModule: true,
   default: ({ type, size }) => <svg data-type={type} width={size} height={size} />
 }));
