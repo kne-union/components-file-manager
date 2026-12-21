@@ -13,6 +13,10 @@ jest.mock('@ant-design/icons', () => ({
   CopyOutlined: () => <i data-icon="copy" />,
   CheckOutlined: () => <i data-icon="check" />
 }));
+jest.mock('@kne/react-file-type', () => ({
+  __esModule: true,
+  default: ({ type, size }) => <svg data-type={type} width={size} height={size} />
+}));
 
 global.IS_REACT_ACT_ENVIRONMENT = true;
 
